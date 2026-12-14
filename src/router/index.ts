@@ -1,5 +1,14 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { setSessionExpiredHandler } from '@/api/http'
 import { useAuth } from '@/modules/login/composables/useAuth'
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    /** Ruta accesible sin sesión. */
+    public?: boolean
+    requiresAuth?: boolean
+  }
+}
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -32,14 +41,24 @@ const router = createRouter({
   ],
 })
 
-//guard
-router.beforeEach((to) => {
-  const { isAuthenticated } = useAuth()
-  if (!to.meta.public && !isAuthenticated.value) {
+// Guard: espera a que se resuelva la sesión (redirect de Azure o cookie de refresh) y luego decide.
+router.beforeEach(async (to) => {
+  const auth = useAuth()
+  await auth.init()
+
+  if (!to.meta.public && !auth.isAuthenticated.value) {
     return { name: 'login', query: { redirect: to.fullPath } }
   }
-  if (to.name === 'login' && isAuthenticated.value) {
-    return { path: '/inicio' }
+  if (to.name === 'login' && auth.isAuthenticated.value) {
+    return auth.consumeReturnTo() ?? { path: '/inicio' }
+  }
+})
+
+// Si la sesión muere a mitad de uso (refresh rechazado), vuelve al login conservando la ruta actual.
+setSessionExpiredHandler(() => {
+  const current = router.currentRoute.value
+  if (current.name !== 'login') {
+    void router.push({ name: 'login', query: { redirect: current.fullPath } })
   }
 })
 

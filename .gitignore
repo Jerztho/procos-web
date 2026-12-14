@@ -41,3 +41,5 @@ __screenshots__/
 devextreme-license.ts
 
 src/devextreme-license.ts
+!.env.example
+
