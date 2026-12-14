@@ -1,18 +1,11 @@
-import { computed, readonly, ref } from 'vue'
+import { ref } from 'vue'
 import { getAzureAccessToken, handleAzureRedirect, loginWithAzure, logoutAzure } from '@/auth/azure'
-import {
-  clearSession,
-  isAuthenticated,
-  setTokens,
-  status,
-  user,
-  type AuthUser,
-  type SessionTokens,
-} from '@/auth/session'
+import { storeToRefs } from 'pinia'
+import { useSessionStore, type AuthUser, type SessionTokens } from '@/stores/session'
 import { api, refreshSession } from '@/api/http'
 import { showToast } from '@/utils/notify'
 
-export type { AuthUser } from '@/auth/session'
+export type { AuthUser } from '@/stores/session'
 
 /** Error del último intento de login (la vista lo muestra como toast al montarse). */
 const authError = ref<string | null>(null)
@@ -27,8 +20,7 @@ function safeInternalPath(path: string | null | undefined): string | null {
 
 async function loadCurrentUser(): Promise<void> {
   const { data } = await api.get<AuthUser>('/usuarios/me')
-  user.value = data
-  status.value = 'authenticated'
+  useSessionStore().setUser(data)
 }
 
 /** Canjea el token de Azure por el JWT propio de la API (el refresh llega como cookie httpOnly). */
@@ -37,7 +29,7 @@ async function exchangeAzureForSession(azureToken: string): Promise<void> {
     headers: { Authorization: `Bearer ${azureToken}` },
     _retry: true, // un 401 aquí significa "usuario no autorizado", no "token vencido"
   })
-  setTokens(data)
+  useSessionStore().setTokens(data)
 }
 
 /** Recupera la sesión con la cookie de refresh (recarga de página, pestaña nueva). */
@@ -46,20 +38,21 @@ async function bootstrapSession(): Promise<void> {
     await refreshSession()
     await loadCurrentUser()
   } catch {
-    clearSession()
+    useSessionStore().clearSession()
   }
 }
 
 /** Si venimos de Azure, canjea el token; si no, intenta recuperar la sesión por cookie. */
 async function initialize(): Promise<void> {
-  status.value = 'authenticating'
+  const session = useSessionStore()
+  session.status = 'authenticating'
   let result: Awaited<ReturnType<typeof handleAzureRedirect>>
   try {
     result = await handleAzureRedirect()
   } catch (err) {
     console.error(err)
     authError.value = 'Microsoft Entra ID rechazó el inicio de sesión. Intenta de nuevo.'
-    clearSession()
+    session.clearSession()
     return
   }
 
@@ -74,7 +67,7 @@ async function initialize(): Promise<void> {
     console.error(err)
     authError.value =
       'Tu cuenta no tiene acceso a PROCOS o la API no respondió. Contacta a soporte.'
-    clearSession()
+    session.clearSession()
   }
 }
 
@@ -83,6 +76,9 @@ async function initialize(): Promise<void> {
  * MSAL (redirect) → la API canjea el token de Azure por un JWT propio → refresh en cookie httpOnly.
  */
 export function useAuth() {
+  const session = useSessionStore()
+  const { user, status, isAuthenticated, isAuthenticating } = storeToRefs(session)
+
   /** Llamar una vez antes de la primera navegación (lo hace el guard del router). */
   function init(): Promise<void> {
     initPromise ??= initialize()
@@ -92,9 +88,9 @@ export function useAuth() {
   /** Redirige a Microsoft. La promesa no se resuelve porque la página navega. */
   function login(redirect?: string): Promise<never> {
     authError.value = null
-    status.value = 'authenticating'
+    session.status = 'authenticating'
     return loginWithAzure(safeInternalPath(redirect) ?? undefined).catch((err: unknown) => {
-      status.value = 'unauthenticated'
+      session.status = 'unauthenticated'
       throw err
     })
   }
@@ -106,7 +102,7 @@ export function useAuth() {
     } catch (err) {
       console.warn('No se pudo revocar la sesión en la API:', err)
     }
-    clearSession()
+    session.clearSession()
     await logoutAzure()
   }
 
@@ -124,10 +120,10 @@ export function useAuth() {
   }
 
   return {
-    user: readonly(user),
-    status: readonly(status),
+    user,
+    status,
     isAuthenticated,
-    isAuthenticating: computed(() => status.value === 'authenticating'),
+    isAuthenticating,
     init,
     login,
     logout,

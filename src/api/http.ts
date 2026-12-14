@@ -1,11 +1,5 @@
 import axios, { AxiosError } from 'axios'
-import {
-  accessToken,
-  clearSession,
-  isAuthenticated,
-  setTokens,
-  type SessionTokens,
-} from '@/auth/session'
+import { useSessionStore, type SessionTokens } from '@/stores/session'
 import { showToast } from '@/utils/notify'
 
 /** Cliente HTTP de la API PROCOS. `withCredentials` es obligatorio para que viaje la cookie del refresh. */
@@ -24,8 +18,9 @@ export function setSessionExpiredHandler(handler: SessionExpiredHandler): void {
 }
 
 function expireSession(): void {
-  const wasAuthenticated = isAuthenticated.value
-  clearSession()
+  const session = useSessionStore()
+  const wasAuthenticated = session.isAuthenticated
+  session.clearSession()
   // Solo redirige si había sesión: durante el arranque un 401 del refresh es normal.
   if (wasAuthenticated) onSessionExpired?.()
 }
@@ -41,7 +36,7 @@ export function refreshSession(): Promise<string> {
   refreshPromise ??= api
     .post<SessionTokens>('/usuarios/refresh', null, { _isRefreshCall: true })
     .then(({ data }) => {
-      setTokens(data)
+      useSessionStore().setTokens(data)
       return data.accessToken
     })
     .finally(() => {
@@ -52,7 +47,7 @@ export function refreshSession(): Promise<string> {
 
 // ---------- Interceptores ----------
 api.interceptors.request.use((config) => {
-  const token = accessToken.value
+  const token = useSessionStore().accessToken
   if (token && !config._isRefreshCall && !config.headers.Authorization) {
     config.headers.Authorization = `Bearer ${token}`
   }
