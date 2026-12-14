@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { useRoute, useRouter } from 'vue-router'
+import { onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import LoginBrand from '@/modules/login/components/LoginBrand.vue'
 import LoginCard from '@/modules/login/components/LoginCard.vue'
 import LoginFooter from '@/modules/login/components/LoginFooter.vue'
@@ -13,16 +14,20 @@ import { showToast } from '@/utils/notify'
 import heroPhoto from '@/assets/images/cane.jpeg'
 // const heroPhoto: string | undefined = undefined
 
-const router = useRouter()
 const route = useRoute()
-const { isAuthenticating, login } = useAuth()
+const { isAuthenticating, login, consumeError } = useAuth()
+
+// Si el regreso de Azure o el canje en la API fallaron, el guard nos deja aquí con el motivo.
+onMounted(() => {
+  const message = consumeError()
+  if (message) showToast(message, 'error', 6000)
+})
 
 async function handleLogin(): Promise<void> {
   try {
-    await login()
-    showToast('Sesión SSO verificada. Cargando tu ingenio y frentes asignados...', 'success')
-    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/inicio'
-    await router.replace(redirect)
+    // Redirige a Microsoft; al volver, el guard canjea el token y lleva a `?redirect=` o a /inicio.
+    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : undefined
+    await login(redirect)
   } catch (error) {
     console.error(error)
     showToast('No se pudo iniciar sesión con Microsoft Entra ID. Intenta de nuevo.', 'error')

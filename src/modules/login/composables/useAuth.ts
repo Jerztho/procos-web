@@ -1,46 +1,137 @@
 import { computed, readonly, ref } from 'vue'
+import { getAzureAccessToken, handleAzureRedirect, loginWithAzure, logoutAzure } from '@/auth/azure'
+import {
+  clearSession,
+  isAuthenticated,
+  setTokens,
+  status,
+  user,
+  type AuthUser,
+  type SessionTokens,
+} from '@/auth/session'
+import { api, refreshSession } from '@/api/http'
+import { showToast } from '@/utils/notify'
 
-export interface AuthUser {
-  name: string
-  username: string
+export type { AuthUser } from '@/auth/session'
+
+/** Error del último intento de login (la vista lo muestra como toast al montarse). */
+const authError = ref<string | null>(null)
+/** Ruta a la que volver después del login (llega en el `state` de Azure). */
+let returnTo: string | null = null
+let initPromise: Promise<void> | null = null
+
+/** Solo rutas internas (`/algo`), nunca `//dominio` ni URLs absolutas. */
+function safeInternalPath(path: string | null | undefined): string | null {
+  return path && path.startsWith('/') && !path.startsWith('//') ? path : null
 }
 
-// Estado a nivel de módulo: compartido por toda la app (singleton).
-const user = ref<AuthUser | null>(null)
-const isAuthenticating = ref(false)
+async function loadCurrentUser(): Promise<void> {
+  const { data } = await api.get<AuthUser>('/usuarios/me')
+  user.value = data
+  status.value = 'authenticated'
+}
 
-/**
- * Placeholder de autenticación.
- * Cuando se integre MSAL (Microsoft Entra ID), solo cambia el cuerpo de `login`/`logout`;
- * los componentes que usan este composable no deberían cambiar.
- */
-export function useAuth() {
-  const isAuthenticated = computed(() => user.value !== null)
-  // const isAuthenticated = computed(() => false)
+/** Canjea el token de Azure por el JWT propio de la API (el refresh llega como cookie httpOnly). */
+async function exchangeAzureForSession(azureToken: string): Promise<void> {
+  const { data } = await api.post<SessionTokens>('/usuarios/loginSSO', null, {
+    headers: { Authorization: `Bearer ${azureToken}` },
+    _retry: true, // un 401 aquí significa "usuario no autorizado", no "token vencido"
+  })
+  setTokens(data)
+}
 
-  async function login(): Promise<AuthUser> {
-    if (isAuthenticating.value && user.value) return user.value
-    isAuthenticating.value = true
-    try {
-      // TODO MSAL: await msalInstance.loginRedirect(loginRequest)  (o loginPopup)
-      await new Promise((resolve) => setTimeout(resolve, 1200))
-      user.value = { name: 'Usuario demo', username: 'demo@empresa.com' }
-      return user.value
-    } finally {
-      isAuthenticating.value = false
-    }
+/** Recupera la sesión con la cookie de refresh (recarga de página, pestaña nueva). */
+async function bootstrapSession(): Promise<void> {
+  try {
+    await refreshSession()
+    await loadCurrentUser()
+  } catch {
+    clearSession()
+  }
+}
+
+/** Si venimos de Azure, canjea el token; si no, intenta recuperar la sesión por cookie. */
+async function initialize(): Promise<void> {
+  status.value = 'authenticating'
+  let result: Awaited<ReturnType<typeof handleAzureRedirect>>
+  try {
+    result = await handleAzureRedirect()
+  } catch (err) {
+    console.error(err)
+    authError.value = 'Microsoft Entra ID rechazó el inicio de sesión. Intenta de nuevo.'
+    clearSession()
+    return
   }
 
+  if (!result) return bootstrapSession()
+
+  returnTo = safeInternalPath(result.state)
+  try {
+    await exchangeAzureForSession(result.accessToken || (await getAzureAccessToken()))
+    await loadCurrentUser()
+    showToast('Sesión SSO verificada. Cargando tu ingenio y frentes asignados...', 'success')
+  } catch (err) {
+    console.error(err)
+    authError.value =
+      'Tu cuenta no tiene acceso a PROCOS o la API no respondió. Contacta a soporte.'
+    clearSession()
+  }
+}
+
+/**
+ * Autenticación de PROCOS:
+ * MSAL (redirect) → la API canjea el token de Azure por un JWT propio → refresh en cookie httpOnly.
+ */
+export function useAuth() {
+  /** Llamar una vez antes de la primera navegación (lo hace el guard del router). */
+  function init(): Promise<void> {
+    initPromise ??= initialize()
+    return initPromise
+  }
+
+  /** Redirige a Microsoft. La promesa no se resuelve porque la página navega. */
+  function login(redirect?: string): Promise<never> {
+    authError.value = null
+    status.value = 'authenticating'
+    return loginWithAzure(safeInternalPath(redirect) ?? undefined).catch((err: unknown) => {
+      status.value = 'unauthenticated'
+      throw err
+    })
+  }
+
+  /** Revoca el refresh en la API (borra la cookie) y luego cierra la sesión de Microsoft. */
   async function logout(): Promise<void> {
-    // TODO MSAL: await msalInstance.logoutRedirect()
-    user.value = null
+    try {
+      await api.post('/usuarios/logout', null, { _retry: true })
+    } catch (err) {
+      console.warn('No se pudo revocar la sesión en la API:', err)
+    }
+    clearSession()
+    await logoutAzure()
+  }
+
+  /** Devuelve (y olvida) la ruta guardada antes de ir a Azure. */
+  function consumeReturnTo(): string | null {
+    const path = returnTo
+    returnTo = null
+    return path
+  }
+
+  function consumeError(): string | null {
+    const message = authError.value
+    authError.value = null
+    return message
   }
 
   return {
     user: readonly(user),
+    status: readonly(status),
     isAuthenticated,
-    isAuthenticating: readonly(isAuthenticating),
+    isAuthenticating: computed(() => status.value === 'authenticating'),
+    init,
     login,
     logout,
+    consumeReturnTo,
+    consumeError,
   }
 }
