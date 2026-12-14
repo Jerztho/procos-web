@@ -1,0 +1,49 @@
+/*
+ * Tokens de diseño PROCOS (paleta "cana" / "zafra").
+ * Importar una sola vez en main.ts, DESPUÉS del tema de DevExtreme.
+ */
+:root {
+  /* Verde caña */
+  --procos-cana-50: #f2f9f4;
+  --procos-cana-100: #e1f2e5;
+  --procos-cana-200: #c4e4cd;
+  --procos-cana-300: #98cfa9;
+  --procos-cana-400: #64b27d;
+  --procos-cana-500: #3f965c;
+  --procos-cana-600: #2d7947;
+  --procos-cana-700: #25603a;
+  --procos-cana-800: #1f4d30;
+  --procos-cana-900: #1a3f28;
+  --procos-cana-950: #0d2316;
+
+  /* Zafra (acentos cálidos) */
+  --procos-zafra-gold: #d99b26;
+  --procos-zafra-amber: #f59e0b;
+  --procos-zafra-cream: #fafaf7;
+  --procos-zafra-sand: #f6f3ec;
+
+  /* Neutros */
+  --procos-slate-100: #f1f5f9;
+  --procos-slate-200: #e2e8f0;
+  --procos-slate-400: #94a3b8;
+  --procos-slate-500: #64748b;
+  --procos-slate-600: #475569;
+  --procos-slate-800: #1e293b;
+
+  /* Estados */
+  --procos-amber-100: #fef3c7;
+  --procos-amber-600: #d97706;
+  --procos-amber-900: #78350f;
+  --procos-emerald-300: #6ee7b7;
+  --procos-emerald-500: #10b981;
+  --procos-emerald-600: #059669;
+
+  /* Tipografía y forma */
+  --procos-font: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --procos-radius-sm: 0.375rem;
+  --procos-radius-md: 0.75rem;
+  --procos-radius-lg: 1rem;
+  --procos-radius-xl: 2rem;
+
+  /* Breakpoint de escritorio usado en los media queries: 1024px */
+}
