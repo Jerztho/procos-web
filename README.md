@@ -65,7 +65,7 @@ Flujo, portado del patrón de *portalbascula*:
 src/
 ├── auth/authConfig.ts    Configuración MSAL (clientId, tenant, scope, redirectUri por env)
 ├── auth/azure.ts         loginWithAzure, handleAzureRedirect, getAzureAccessToken, logoutAzure
-├── auth/session.ts       Estado en memoria (accessToken, user, status). Sin dependencias.
+├── stores/session.ts     Store de Pinia `useSessionStore` (accessToken, user, status) en memoria
 ├── api/http.ts           Instancia axios: Bearer automático, refresh deduplicado en 401, aviso en 403
 ├── modules/login/composables/useAuth.ts  API para vistas y router: init, login, logout, user, isAuthenticated...
 ├── types/axios.d.ts      Declara _isRefreshCall y _retry en AxiosRequestConfig
@@ -102,7 +102,7 @@ La redirect URI debe estar registrada en Entra ID como plataforma **SPA** (no "W
 - **Endpoints**: `POST /usuarios/loginSSO` (valida el token de Azure, responde `{ accessToken, expiresAt }` y escribe la cookie),
   `POST /usuarios/refresh` (lee la cookie, rota el refresh y responde lo mismo), `GET /usuarios/me` y
   `POST /usuarios/logout` (revoca el refresh en BD y borra la cookie con las mismas opciones con que se creó).
-  Si `/usuarios/me` devuelve otros campos, ajusta `AuthUser` en `auth/session.ts`.
+  Si `/usuarios/me` devuelve otros campos, ajusta `AuthUser` en `stores/session.ts`.
 - **CORS con credenciales**: con cookies no se puede usar `AllowAnyOrigin`; hay que listar los orígenes.
 
   ```csharp
