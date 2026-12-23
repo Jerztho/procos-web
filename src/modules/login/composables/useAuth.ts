@@ -34,9 +34,21 @@ interface RespuestaAPI<T> {
   result: T
 }
 
+/** Respuesta de `GET /usuarios/me`: sale de los claims del JWT, `fullName` trae el usuario. */
+interface UsuarioMe {
+  id: string
+  idIngenio: string
+  fullName: string
+}
+
 async function loadCurrentUser(): Promise<void> {
-  const { data } = await api.get<AuthUser>('/usuarios/me')
-  useSessionStore().setUser(data)
+  const { data } = await api.get<UsuarioMe>('/usuarios/me')
+  useSessionStore().setUser({
+    idUsuario: data.id,
+    idIngenio: Number(data.idIngenio),
+    name: data.fullName,
+    username: data.fullName,
+  })
 }
 
 /** Canjea el token de Azure por el JWT propio de la API (el refresh llega como cookie httpOnly). */
