@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { CustomStore } from 'devextreme/common/data'
-import { confirm } from 'devextreme/ui/dialog'
 import type {
   EditorPreparingEvent,
   RowRemovingEvent,
@@ -25,7 +24,6 @@ import {
   DxToolbar,
   DxTotalItem,
 } from 'devextreme-vue/data-grid'
-import { getErrorMessage } from '@/api/errors'
 import { showToast } from '@/utils/notify'
 import {
   deleteVariedad,
@@ -34,17 +32,7 @@ import {
   updateVariedad,
   type Variedad,
 } from '../services/variedades'
-
-/** El grid muestra el `message` del error dentro del modal o sobre los renglones. */
-async function run<T>(request: Promise<T>, successMessage?: string): Promise<T> {
-  try {
-    const result = await request
-    if (successMessage) showToast(successMessage)
-    return result
-  } catch (error) {
-    throw new Error(getErrorMessage(error), { cause: error })
-  }
-}
+import { cancelDelete, run } from '../utils'
 
 const store = new CustomStore<Variedad, number>({
   key: 'idVariedad',
@@ -76,23 +64,12 @@ function isPositive({ value }: { value?: unknown }): boolean {
   return Number(value) > 0
 }
 
-function escapeHtml(text: string): string {
-  const element = document.createElement('span')
-  element.textContent = text
-  return element.innerHTML
-}
-
-async function cancelDelete({ key, data }: RowRemovingEvent<Variedad, number>): Promise<boolean> {
-  const nombre = escapeHtml(data.variedadNombre ?? 'sin nombre')
-  const accepted = await confirm(
-    `¿Eliminar la variedad <b>${key} - ${nombre}</b>?<br>Esta acción no se puede deshacer.`,
-    'Eliminar variedad',
-  )
-  return !accepted
-}
-
 function onRowRemoving(e: RowRemovingEvent<Variedad, number>): void {
-  e.cancel = cancelDelete(e)
+  e.cancel = cancelDelete(
+    'Eliminar variedad',
+    '¿Eliminar la variedad',
+    `${e.key} - ${e.data.variedadNombre ?? 'sin nombre'}`,
+  )
 }
 </script>
 
