@@ -7,7 +7,8 @@ import IconProcosLogo from '@/modules/login/components/icons/IconProcosLogo.vue'
 import IconLogout from './icons/IconLogout.vue'
 import SidebarSubmenu from './SidebarSubmenu.vue'
 import { APP_INFO } from '@/config/app'
-import { MENU, type Menu } from '@/config/menu'
+import { useMenu } from '@/composables/useMenu'
+import type { Menu } from '@/config/menu'
 import { useLayoutStore } from '@/stores/layout'
 
 defineProps<{ loggingOut?: boolean }>()
@@ -15,10 +16,11 @@ const emit = defineEmits<{ logout: [] }>()
 
 const route = useRoute()
 const layout = useLayoutStore()
+const menus = useMenu()
 const { compact, mobileOpen } = storeToRefs(layout)
 
 const activeMenuId = computed(
-  () => MENU.find((menu) => menu.opciones.some((opcion) => opcion.name === route.name))?.id,
+  () => menus.value.find((menu) => menu.opciones.some((opcion) => opcion.name === route.name))?.id,
 )
 
 /** Submenú desplegado cuando el menú está completo. */
@@ -82,7 +84,7 @@ function onMenuClick(menu: Menu): void {
         <span class="sidebar__label">Inicio</span>
       </RouterLink>
 
-      <div v-for="menu in MENU" :key="menu.id">
+      <div v-for="menu in menus" :key="menu.id">
         <button
           :id="`menu-${menu.id}`"
           type="button"

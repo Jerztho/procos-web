@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { DxSelectBox } from 'devextreme-vue/select-box'
-import { MENU } from '@/config/menu'
+import { useMenu } from '@/composables/useMenu'
 
 const router = useRouter()
+const menus = useMenu()
 const selected = ref<string | null>(null)
 
 /** Permite encontrar "Análisis" escribiendo "analisis". */
@@ -12,13 +13,15 @@ function sinAcentos(text: string): string {
   return text.normalize('NFD').replace(/\p{Diacritic}/gu, '')
 }
 
-const opciones = MENU.flatMap((menu) =>
-  menu.opciones.map((opcion) => ({
-    name: opcion.name,
-    titulo: opcion.titulo,
-    menu: menu.titulo,
-    busqueda: sinAcentos(`${menu.titulo} ${opcion.titulo}`),
-  })),
+const opciones = computed(() =>
+  menus.value.flatMap((menu) =>
+    menu.opciones.map((opcion) => ({
+      name: opcion.name,
+      titulo: opcion.titulo,
+      menu: menu.titulo,
+      busqueda: sinAcentos(`${menu.titulo} ${opcion.titulo}`),
+    })),
+  ),
 )
 
 async function onValueChanged({ value }: { value?: string | null }): Promise<void> {

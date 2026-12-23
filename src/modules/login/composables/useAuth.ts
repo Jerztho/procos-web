@@ -3,6 +3,7 @@ import { getAzureAccessToken, handleAzureRedirect, loginWithAzure, logoutAzure }
 import { storeToRefs } from 'pinia'
 import { useSessionStore, type AuthUser } from '@/stores/session'
 import { api, refreshSession } from '@/api/http'
+import type { RespuestaAPI } from '@/types/api'
 import { showToast } from '@/utils/notify'
 
 export type { AuthUser } from '@/stores/session'
@@ -27,17 +28,11 @@ interface DatosUsuario {
   [key: string]: unknown
 }
 
-/** Envoltura estándar de la API (`RespuestaAPI<T>`). */
-interface RespuestaAPI<T> {
-  isSuccess: boolean
-  message: string | null
-  result: T
-}
-
 /** Respuesta de `GET /usuarios/me`: sale de los claims del JWT, `fullName` trae el usuario. */
 interface UsuarioMe {
   id: string
   idIngenio: string
+  idRol: string | null
   fullName: string
 }
 
@@ -46,6 +41,7 @@ async function loadCurrentUser(): Promise<void> {
   useSessionStore().setUser({
     idUsuario: data.id,
     idIngenio: Number(data.idIngenio),
+    idRol: data.idRol ? Number(data.idRol) : null,
     name: data.fullName,
     username: data.fullName,
   })

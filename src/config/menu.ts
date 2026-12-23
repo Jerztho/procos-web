@@ -16,6 +16,8 @@ export interface Menu {
   titulo: string
   /** Icono de DevExtreme (`dx-icon-*`). */
   icono: string
+  /** `IdRol` que pueden ver el menú y entrar a sus opciones. Sin él, cualquiera con sesión. */
+  roles?: number[]
   opciones: OpcionMenu[]
 }
 
@@ -25,8 +27,14 @@ export const MENU: Menu[] = [
     id: 'catalogos',
     titulo: 'Catálogos',
     icono: 'folder',
+    roles: [1, 2], // Administrador y Jefe de laboratorio; la API valida los mismos
     opciones: [
-      { name: 'variedades', titulo: 'Variedades', path: '/inicio/catalogos/variedades' },
+      {
+        name: 'variedades',
+        titulo: 'Variedades',
+        path: '/inicio/catalogos/variedades',
+        component: () => import('@/modules/catalogos/views/VariedadesView.vue'),
+      },
       {
         name: 'comisariados-ejidales',
         titulo: 'Comisariados Ejidales',
@@ -132,3 +140,10 @@ export const MENU: Menu[] = [
     ],
   },
 ]
+
+export function tieneAcceso(
+  roles: number[] | undefined,
+  idRol: number | null | undefined,
+): boolean {
+  return !roles || (idRol != null && roles.includes(idRol))
+}
