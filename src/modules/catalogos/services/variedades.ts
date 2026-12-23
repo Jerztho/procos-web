@@ -13,8 +13,10 @@ export async function getVariedades(): Promise<Variedad[]> {
   return data.result
 }
 
-export async function insertVariedad(variedad: Variedad): Promise<void> {
-  await api.post('/variedades', variedad)
+/** La API asigna el Id y devuelve el registro completo. */
+export async function insertVariedad(variedad: Omit<Variedad, 'idVariedad'>): Promise<Variedad> {
+  const { data } = await api.post<RespuestaAPI<Variedad>>('/variedades', variedad)
+  return data.result
 }
 
 export async function updateVariedad(idVariedad: number, variedad: Variedad): Promise<void> {

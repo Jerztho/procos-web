@@ -52,8 +52,9 @@ const store = new CustomStore<Variedad, number>({
   cacheRawData: false,
   load: () => run(getVariedades()),
   insert: async (values) => {
-    await run(insertVariedad(values), 'Variedad agregada')
-    return values
+    const variedad = await run(insertVariedad(values))
+    showToast(`Variedad agregada con el Id ${variedad.idVariedad}`)
+    return variedad
   },
   update: (id, values) => run(updateVariedad(id, values as Variedad), 'Variedad actualizada'),
   remove: (id) => run(deleteVariedad(id), 'Variedad eliminada'),
@@ -66,7 +67,8 @@ function onRowUpdating(e: RowUpdatingEvent<Variedad, number>): void {
 
 function onEditorPreparing(e: EditorPreparingEvent<Variedad, number>): void {
   if (e.parentType === 'dataRow' && e.dataField === 'idVariedad') {
-    e.editorOptions.disabled = !e.row?.isNewRow
+    e.editorOptions.disabled = true
+    if (e.row?.isNewRow) e.editorOptions.placeholder = 'Se asigna al guardar'
   }
 }
 
@@ -126,9 +128,7 @@ function onRowRemoving(e: RowRemovingEvent<Variedad, number>): void {
         <DxForm :col-count="1" />
       </DxEditing>
 
-      <DxColumn data-field="idVariedad" caption="Id Variedad" data-type="number">
-        <DxRequiredRule message="El Id es obligatorio" />
-      </DxColumn>
+      <DxColumn data-field="idVariedad" caption="Id Variedad" data-type="number" />
       <DxColumn data-field="variedadNombre" caption="Variedad Nombre">
         <DxRequiredRule message="El nombre es obligatorio" />
         <DxStringLengthRule :max="50" message="El nombre admite hasta 50 caracteres" />
