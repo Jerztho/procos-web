@@ -26,7 +26,12 @@ export const MENU: Menu[] = [
     titulo: 'Catálogos',
     icono: 'folder',
     opciones: [
-      { name: 'variedades', titulo: 'Variedades', path: '/inicio/catalogos/variedades' },
+      {
+        name: 'variedades',
+        titulo: 'Variedades',
+        path: '/inicio/catalogos/variedades',
+        component: () => import('@/modules/catalogos/views/VariedadesView.vue'),
+      },
       {
         name: 'comisariados-ejidales',
         titulo: 'Comisariados Ejidales',

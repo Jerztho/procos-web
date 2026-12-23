@@ -3,6 +3,7 @@ import { getAzureAccessToken, handleAzureRedirect, loginWithAzure, logoutAzure }
 import { storeToRefs } from 'pinia'
 import { useSessionStore, type AuthUser } from '@/stores/session'
 import { api, refreshSession } from '@/api/http'
+import type { RespuestaAPI } from '@/types/api'
 import { showToast } from '@/utils/notify'
 
 export type { AuthUser } from '@/stores/session'
@@ -25,13 +26,6 @@ interface DatosUsuario {
   token: string
   expiresAt: string
   [key: string]: unknown
-}
-
-/** Envoltura estándar de la API (`RespuestaAPI<T>`). */
-interface RespuestaAPI<T> {
-  isSuccess: boolean
-  message: string | null
-  result: T
 }
 
 /** Respuesta de `GET /usuarios/me`: sale de los claims del JWT, `fullName` trae el usuario. */
