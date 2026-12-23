@@ -1,5 +1,6 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { setSessionExpiredHandler } from '@/api/http'
+import { MENU } from '@/config/menu'
 import { useAuth } from '@/modules/login/composables/useAuth'
 
 declare module 'vue-router' {
@@ -7,8 +8,21 @@ declare module 'vue-router' {
     /** Ruta accesible sin sesión. */
     public?: boolean
     requiresAuth?: boolean
+    /** Título que muestra el encabezado. */
+    title?: string
+    /** Menú al que pertenece la opción. */
+    menu?: string
   }
 }
+
+const menuRoutes: RouteRecordRaw[] = MENU.flatMap((menu) =>
+  menu.opciones.map((opcion) => ({
+    path: opcion.path,
+    name: opcion.name,
+    component: opcion.component ?? (() => import('@/modules/inicio/views/EnConstruccionView.vue')),
+    meta: { title: opcion.titulo, menu: menu.titulo },
+  })),
+)
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -23,14 +37,21 @@ const router = createRouter({
     },
     {
       path: '/inicio',
-      name: 'inicio',
       component: () => import('@/layouts/AppLayout.vue'),
       meta: { requiresAuth: true },
       children: [
         {
+          path: '',
+          name: 'inicio',
+          component: () => import('@/modules/inicio/views/InicioView.vue'),
+          meta: { title: 'Inicio' },
+        },
+        ...menuRoutes,
+        {
           path: '/inicio/control',
           name: 'control',
           component: () => import('@/modules/control/views/ControlView.vue'),
+          meta: { title: 'Control' },
         },
       ],
     },
