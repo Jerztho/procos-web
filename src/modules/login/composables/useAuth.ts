@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 import { getAzureAccessToken, handleAzureRedirect, loginWithAzure, logoutAzure } from '@/auth/azure'
 import { storeToRefs } from 'pinia'
-import { useSessionStore, type AuthUser, type SessionTokens } from '@/stores/session'
+import { useSessionStore, type AuthUser } from '@/stores/session'
 import { api, refreshSession } from '@/api/http'
 import { showToast } from '@/utils/notify'
 
@@ -18,6 +18,22 @@ function safeInternalPath(path: string | null | undefined): string | null {
   return path && path.startsWith('/') && !path.startsWith('//') ? path : null
 }
 
+/** Fila de usuario que devuelve la API (`DatosUsuario`). */
+interface DatosUsuario {
+  usuario: string
+  nombreCompleto: string | null
+  token: string
+  expiresAt: string
+  [key: string]: unknown
+}
+
+/** Envoltura estándar de la API (`RespuestaAPI<T>`). */
+interface RespuestaAPI<T> {
+  isSuccess: boolean
+  message: string | null
+  result: T
+}
+
 async function loadCurrentUser(): Promise<void> {
   const { data } = await api.get<AuthUser>('/usuarios/me')
   useSessionStore().setUser(data)
@@ -25,11 +41,22 @@ async function loadCurrentUser(): Promise<void> {
 
 /** Canjea el token de Azure por el JWT propio de la API (el refresh llega como cookie httpOnly). */
 async function exchangeAzureForSession(azureToken: string): Promise<void> {
-  const { data } = await api.post<SessionTokens>('/usuarios/loginSSO', null, {
+  const { data } = await api.post<RespuestaAPI<DatosUsuario[]>>('/usuarios/loginSSO', null, {
     headers: { Authorization: `Bearer ${azureToken}` },
     _retry: true, // un 401 aquí significa "usuario no autorizado", no "token vencido"
   })
-  useSessionStore().setTokens(data)
+  const datos = data.result?.[0]
+  if (!datos?.token) throw new Error('loginSSO no devolvió los datos de la sesión.')
+
+  // El login ya trae los datos del usuario: no hace falta pedir /usuarios/me.
+  const { token, expiresAt, ...perfil } = datos
+  const session = useSessionStore()
+  session.setTokens({ accessToken: token, expiresAt })
+  session.setUser({
+    ...perfil,
+    name: datos.nombreCompleto || datos.usuario,
+    username: datos.usuario,
+  })
 }
 
 /** Recupera la sesión con la cookie de refresh (recarga de página, pestaña nueva). */
@@ -61,7 +88,6 @@ async function initialize(): Promise<void> {
   returnTo = safeInternalPath(result.state)
   try {
     await exchangeAzureForSession(result.accessToken || (await getAzureAccessToken()))
-    await loadCurrentUser()
     showToast('Sesión SSO verificada. Cargando tu ingenio y frentes asignados...', 'success')
   } catch (err) {
     console.error(err)

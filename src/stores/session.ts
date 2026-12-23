@@ -9,7 +9,7 @@ export interface AuthUser {
   [key: string]: unknown
 }
 
-/** Respuesta de `POST /usuarios/loginSSO` y `POST /usuarios/refresh`. */
+/** Tokens de la sesión; es la respuesta de `POST /usuarios/refresh`. */
 export interface SessionTokens {
   accessToken: string
   expiresAt: string
