@@ -9,6 +9,7 @@ import type {
 import {
   DxButton,
   DxColumn,
+  DxCustomRule,
   DxDataGrid,
   DxEditing,
   DxFilterRow,
@@ -67,6 +68,10 @@ function onEditorPreparing(e: EditorPreparingEvent<Variedad, number>): void {
   if (e.parentType === 'dataRow' && e.dataField === 'idVariedad') {
     e.editorOptions.disabled = !e.row?.isNewRow
   }
+}
+
+function isPositive({ value }: { value?: unknown }): boolean {
+  return Number(value) > 0
 }
 
 function escapeHtml(text: string): string {
@@ -128,7 +133,10 @@ function onRowRemoving(e: RowRemovingEvent<Variedad, number>): void {
         <DxRequiredRule message="El nombre es obligatorio" />
         <DxStringLengthRule :max="50" message="El nombre admite hasta 50 caracteres" />
       </DxColumn>
-      <DxColumn data-field="ps" caption="PS" data-type="number" />
+      <DxColumn data-field="ps" caption="PS" data-type="number">
+        <DxRequiredRule message="El PS es obligatorio" />
+        <DxCustomRule :validation-callback="isPositive" message="El PS debe ser mayor que 0" />
+      </DxColumn>
       <DxColumn data-field="fibra" caption="Fibra" data-type="number" />
       <DxColumn type="buttons" caption="Acciones" :width="110">
         <DxButton name="edit" hint="Editar" />

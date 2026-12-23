@@ -1,7 +1,8 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { setSessionExpiredHandler } from '@/api/http'
-import { MENU } from '@/config/menu'
+import { MENU, tieneAcceso } from '@/config/menu'
 import { useAuth } from '@/modules/login/composables/useAuth'
+import { showToast } from '@/utils/notify'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -12,6 +13,8 @@ declare module 'vue-router' {
     title?: string
     /** Menú al que pertenece la opción. */
     menu?: string
+    /** `IdRol` que pueden entrar. */
+    roles?: number[]
   }
 }
 
@@ -20,7 +23,7 @@ const menuRoutes: RouteRecordRaw[] = MENU.flatMap((menu) =>
     path: opcion.path,
     name: opcion.name,
     component: opcion.component ?? (() => import('@/modules/inicio/views/EnConstruccionView.vue')),
-    meta: { title: opcion.titulo, menu: menu.titulo },
+    meta: { title: opcion.titulo, menu: menu.titulo, roles: menu.roles },
   })),
 )
 
@@ -72,6 +75,13 @@ router.beforeEach(async (to) => {
   }
   if (to.name === 'login' && auth.isAuthenticated.value) {
     return auth.consumeReturnTo() ?? { path: '/inicio' }
+  }
+  if (!to.meta.public && !tieneAcceso(to.meta.roles, auth.user.value?.idRol)) {
+    // En la primera carga, el toast falla si se muestra antes de montar la pantalla.
+    void router
+      .isReady()
+      .then(() => showToast('No tienes permiso para entrar a esta pantalla.', 'warning'))
+    return { name: 'inicio' }
   }
 })
 

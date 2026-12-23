@@ -32,6 +32,7 @@ interface DatosUsuario {
 interface UsuarioMe {
   id: string
   idIngenio: string
+  idRol: string | null
   fullName: string
 }
 
@@ -40,6 +41,7 @@ async function loadCurrentUser(): Promise<void> {
   useSessionStore().setUser({
     idUsuario: data.id,
     idIngenio: Number(data.idIngenio),
+    idRol: data.idRol ? Number(data.idRol) : null,
     name: data.fullName,
     username: data.fullName,
   })

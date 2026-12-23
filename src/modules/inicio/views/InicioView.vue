@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { MENU } from '@/config/menu'
+import { useMenu } from '@/composables/useMenu'
+
+const menus = useMenu()
 </script>
 
 <template>
   <div class="inicio">
-    <section v-for="menu in MENU" :key="menu.id" class="inicio__card">
+    <section v-for="menu in menus" :key="menu.id" class="inicio__card">
       <h2 class="inicio__title">
         <span class="inicio__icon">
           <i class="dx-icon" :class="`dx-icon-${menu.icono}`" aria-hidden="true" />
