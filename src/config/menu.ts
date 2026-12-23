@@ -43,6 +43,11 @@ export const MENU: Menu[] = [
         titulo: 'Cuadrillas (Brigadas) de muestreo',
         path: '/inicio/catalogos/cuadrillas-muestreo',
       },
+      {
+        name: 'datos-control',
+        titulo: 'Datos de control',
+        path: '/inicio/catalogos/datos-control',
+      },
     ],
   },
   {
@@ -116,6 +121,12 @@ export const MENU: Menu[] = [
         name: 'publicacion-indicadores',
         titulo: 'Publicación Indicadores',
         path: '/inicio/herramientas/publicacion-indicadores',
+        grupo: 'Opciones',
+      },
+      {
+        name: 'inicializar-zafra',
+        titulo: 'Inicializar Zafra',
+        path: '/inicio/herramientas/inicializar-zafra',
         grupo: 'Opciones',
       },
     ],
