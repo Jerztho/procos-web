@@ -30,6 +30,12 @@ export const MENU: Menu[] = [
     roles: [1, 2], // Administrador y Jefe de laboratorio; la API valida los mismos
     opciones: [
       {
+        name: 'datos-control',
+        titulo: 'Datos de control',
+        path: '/inicio/catalogos/datos-control',
+        component: () => import('@/modules/catalogos/views/DatosControlView.vue'),
+      },
+      {
         name: 'variedades',
         titulo: 'Variedades',
         path: '/inicio/catalogos/variedades',
@@ -51,11 +57,6 @@ export const MENU: Menu[] = [
         name: 'cuadrillas-muestreo',
         titulo: 'Cuadrillas (Brigadas) de muestreo',
         path: '/inicio/catalogos/cuadrillas-muestreo',
-      },
-      {
-        name: 'datos-control',
-        titulo: 'Datos de control',
-        path: '/inicio/catalogos/datos-control',
       },
     ],
   },
