@@ -109,12 +109,14 @@ export const MENU: Menu[] = [
     id: 'analisis',
     titulo: 'Análisis',
     icono: 'chart',
+    roles: [1, 2, 4], // Administrador, Jefe y Auxiliar de laboratorio; la API valida los mismos
     opciones: [
       {
         name: 'captura-analisis',
         titulo: 'Captura de Análisis',
         path: '/inicio/analisis/captura',
         grupo: 'Muestreos',
+        component: () => import('@/modules/analisis/views/CapturaAnalisisView.vue'),
       },
       {
         name: 'detalle-analisis',
