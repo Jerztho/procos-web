@@ -15,6 +15,8 @@ declare module 'vue-router' {
     menu?: string
     /** `IdRol` que pueden entrar. */
     roles?: number[]
+    /** `IdIngenio` que pueden entrar. */
+    ingenios?: number[]
   }
 }
 
@@ -23,7 +25,12 @@ const menuRoutes: RouteRecordRaw[] = MENU.flatMap((menu) =>
     path: opcion.path,
     name: opcion.name,
     component: opcion.component ?? (() => import('@/modules/inicio/views/EnConstruccionView.vue')),
-    meta: { title: opcion.titulo, menu: menu.titulo, roles: menu.roles },
+    meta: {
+      title: opcion.titulo,
+      menu: menu.titulo,
+      roles: menu.roles,
+      ingenios: menu.ingenios,
+    },
   })),
 )
 
@@ -76,7 +83,7 @@ router.beforeEach(async (to) => {
   if (to.name === 'login' && auth.isAuthenticated.value) {
     return auth.consumeReturnTo() ?? { path: '/inicio' }
   }
-  if (!to.meta.public && !tieneAcceso(to.meta.roles, auth.user.value?.idRol)) {
+  if (!to.meta.public && !tieneAcceso(to.meta, auth.user.value)) {
     // En la primera carga, el toast falla si se muestra antes de montar la pantalla.
     void router
       .isReady()
