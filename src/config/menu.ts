@@ -23,7 +23,7 @@ export interface ReglaAcceso {
 export interface Menu extends ReglaAcceso {
   id: string
   titulo: string
-  /** Icono de DevExtreme (`dx-icon-*`). */
+  /** Icono de DevExtreme (`dx-icon-*`) o propio de `styles/procos-icons.css`. */
   icono: string
   opciones: OpcionMenu[]
 }
@@ -133,7 +133,7 @@ export const MENU: Menu[] = [
   {
     id: 'riegos',
     titulo: 'Riegos',
-    icono: 'color',
+    icono: 'gota',
     ingenios: [70, 80],
     opciones: [
       {
