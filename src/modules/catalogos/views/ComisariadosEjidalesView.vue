@@ -150,11 +150,4 @@ function onRowRemoving(e: RowRemovingEvent<ComisariadoEjidal, number>): void {
   </section>
 </template>
 
-<style scoped>
-.catalogo {
-  height: 100%;
-  padding: 1rem;
-  border-radius: var(--procos-radius-lg);
-  background: #fff;
-}
-</style>
+<style scoped src="../catalogo.css"></style>
