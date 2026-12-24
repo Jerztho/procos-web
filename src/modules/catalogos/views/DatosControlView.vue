@@ -99,22 +99,16 @@ onMounted(load)
             data-field="idZafra"
             editor-type="dxNumberBox"
             :label="{ text: 'Zafra' }"
-            :editor-options="{ format: '#0' }"
+            :editor-options="{ disabled: true, format: '#0' }"
             help-text="Es la zafra activa en todo el sistema"
-          >
-            <DxRequiredRule message="La zafra es obligatoria" />
-            <DxRangeRule :min="2000" :max="2100" message="La zafra debe ser un año válido" />
-          </DxSimpleItem>
+          />
           <DxSimpleItem
             data-field="claveIngenio"
             editor-type="dxNumberBox"
             :label="{ text: 'Clave del ingenio' }"
-            :editor-options="{ format: '#0' }"
+            :editor-options="{ disabled: true, format: '#0' }"
             help-text="Define los cálculos y opciones propios de cada ingenio"
-          >
-            <DxRequiredRule message="La clave del ingenio es obligatoria" />
-            <DxRangeRule :min="1" :max="32767" message="La clave del ingenio debe ser mayor a 0" />
-          </DxSimpleItem>
+          />
           <DxSimpleItem data-field="ingenio" editor-type="dxTextBox" :label="{ text: 'Ingenio' }">
             <DxRequiredRule message="El ingenio es obligatorio" />
             <DxStringLengthRule :max="50" message="El ingenio admite hasta 50 caracteres" />
