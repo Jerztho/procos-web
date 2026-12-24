@@ -47,7 +47,12 @@ export const MENU: Menu[] = [
         path: '/inicio/catalogos/comisariados-ejidales',
         component: () => import('@/modules/catalogos/views/ComisariadosEjidalesView.vue'),
       },
-      { name: 'calendario', titulo: 'Calendario', path: '/inicio/catalogos/calendario' },
+      {
+        name: 'calendario',
+        titulo: 'Calendario',
+        path: '/inicio/catalogos/calendario',
+        component: () => import('@/modules/catalogos/views/CalendarioView.vue'),
+      },
       {
         name: 'cuotas-por-frente',
         titulo: 'Cuotas por Frente',
