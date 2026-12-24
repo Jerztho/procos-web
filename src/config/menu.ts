@@ -63,6 +63,7 @@ export const MENU: Menu[] = [
         name: 'cuadrillas-muestreo',
         titulo: 'Cuadrillas (Brigadas) de muestreo',
         path: '/inicio/catalogos/cuadrillas-muestreo',
+        component: () => import('@/modules/catalogos/views/CuadrillasView.vue'),
       },
     ],
   },
