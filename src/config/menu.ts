@@ -1,4 +1,5 @@
 import type { RouteComponent } from 'vue-router'
+import type { AuthUser } from '@/stores/session'
 
 export interface OpcionMenu {
   /** Nombre de la ruta. */
@@ -11,13 +12,19 @@ export interface OpcionMenu {
   component?: () => Promise<RouteComponent>
 }
 
-export interface Menu {
+/** Quién puede ver un menú y entrar a sus opciones. Lo que no se indica no restringe. */
+export interface ReglaAcceso {
+  /** `IdRol` permitidos. */
+  roles?: number[]
+  /** `IdIngenio` permitidos. */
+  ingenios?: number[]
+}
+
+export interface Menu extends ReglaAcceso {
   id: string
   titulo: string
-  /** Icono de DevExtreme (`dx-icon-*`). */
+  /** Icono de DevExtreme (`dx-icon-*`) o propio de `styles/procos-icons.css`. */
   icono: string
-  /** `IdRol` que pueden ver el menú y entrar a sus opciones. Sin él, cualquiera con sesión. */
-  roles?: number[]
   opciones: OpcionMenu[]
 }
 
@@ -124,6 +131,24 @@ export const MENU: Menu[] = [
     ],
   },
   {
+    id: 'riegos',
+    titulo: 'Riegos',
+    icono: 'gota',
+    ingenios: [70, 80],
+    opciones: [
+      {
+        name: 'suspension-riegos',
+        titulo: 'Suspensión de Riegos',
+        path: '/inicio/riegos/suspension',
+      },
+      {
+        name: 'administracion-suspension-riegos',
+        titulo: 'Administración Suspensión de Riegos',
+        path: '/inicio/riegos/administracion-suspension',
+      },
+    ],
+  },
+  {
     id: 'herramientas',
     titulo: 'Herramientas',
     icono: 'preferences',
@@ -150,9 +175,10 @@ export const MENU: Menu[] = [
   },
 ]
 
-export function tieneAcceso(
-  roles: number[] | undefined,
-  idRol: number | null | undefined,
-): boolean {
-  return !roles || (idRol != null && roles.includes(idRol))
+function permite(permitidos: number[] | undefined, id: number | null | undefined): boolean {
+  return !permitidos || (id != null && permitidos.includes(id))
+}
+
+export function tieneAcceso(regla: ReglaAcceso, user: AuthUser | null): boolean {
+  return permite(regla.roles, user?.idRol) && permite(regla.ingenios, user?.idIngenio)
 }

@@ -18,6 +18,7 @@ import router from './router'
 import '@fontsource-variable/inter'
 import './styles/themes/dx.material.procos.css'
 import './styles/procos-tokens.css'
+import './styles/procos-icons.css'
 
 const app = createApp(App)
 

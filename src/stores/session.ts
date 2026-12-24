@@ -8,6 +8,8 @@ export interface AuthUser {
   roles?: string[]
   /** Rol en el ingenio default (`RolesTbl.IdRol`). */
   idRol?: number | null
+  /** Ingenio default (`IngenioTbl.IdIngenio`). */
+  idIngenio?: number | null
   [key: string]: unknown
 }
 
