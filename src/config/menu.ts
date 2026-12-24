@@ -57,6 +57,7 @@ export const MENU: Menu[] = [
         name: 'cuotas-por-frente',
         titulo: 'Cuotas por Frente',
         path: '/inicio/catalogos/cuotas-por-frente',
+        component: () => import('@/modules/catalogos/views/CuotasFrenteView.vue'),
       },
       {
         name: 'cuadrillas-muestreo',
