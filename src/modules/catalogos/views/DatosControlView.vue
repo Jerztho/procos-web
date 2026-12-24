@@ -79,7 +79,7 @@ onMounted(load)
       <DxButton text="Reintentar" icon="refresh" styling-mode="outlined" @click="load" />
     </div>
 
-    <form v-else-if="formData" class="datos-control__form" @submit.prevent="onSubmit">
+    <form v-else-if="formData" @submit.prevent="onSubmit">
       <DxForm
         :form-data="formData"
         :disabled="saving"
@@ -191,10 +191,6 @@ onMounted(load)
   padding: 1.5rem;
   border-radius: var(--procos-radius-lg);
   background: #fff;
-}
-
-.datos-control__form {
-  max-width: 80rem;
 }
 
 .datos-control__actions {
