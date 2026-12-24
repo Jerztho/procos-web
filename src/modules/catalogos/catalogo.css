@@ -1,0 +1,30 @@
+/* Estilos comunes de los catálogos: <style scoped src="../catalogo.css"> */
+.catalogo {
+  height: 100%;
+  padding: 1rem;
+  border-radius: var(--procos-radius-lg);
+  background: #fff;
+}
+
+/* Botón "Nuevo": mismo verde que los iconos de Inicio */
+.catalogo :deep(.dx-datagrid-addrow-button.dx-button) {
+  border-radius: 9999px;
+  background-color: var(--procos-cana-100);
+  color: var(--dx-color-primary);
+}
+
+.catalogo :deep(.dx-datagrid-addrow-button.dx-button .dx-icon) {
+  color: inherit;
+}
+
+.catalogo :deep(.dx-datagrid-addrow-button.dx-button .dx-button-content) {
+  padding-inline: 1.25rem;
+}
+
+.catalogo :deep(.dx-datagrid-addrow-button.dx-button:is(.dx-state-hover, .dx-state-focused)) {
+  background-color: var(--procos-cana-200);
+}
+
+.catalogo :deep(.dx-datagrid-addrow-button.dx-button.dx-state-active) {
+  background-color: var(--procos-cana-300);
+}
