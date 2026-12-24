@@ -130,7 +130,11 @@ function onRowRemoving(e: RowRemovingEvent<ComisariadoEjidal, number>): void {
         <DxFormItem :label="{ text: 'Ejido' }" />
         <DxRequiredRule message="El ejido es obligatorio" />
       </DxColumn>
-      <DxColumn data-field="nombreComisariado" caption="Nombre Comisariado Ejidal">
+      <DxColumn
+        data-field="nombreComisariado"
+        caption="Nombre Comisariado Ejidal"
+        data-type="string"
+      >
         <DxRequiredRule message="El nombre es obligatorio" />
         <DxStringLengthRule :max="150" message="El nombre admite hasta 150 caracteres" />
       </DxColumn>
