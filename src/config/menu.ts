@@ -117,7 +117,7 @@ export const MENU: Menu[] = [
         titulo: 'Captura de Análisis',
         path: '/inicio/analisis/captura',
         grupo: 'Muestreos',
-        ingenios: [15, 16, 17, 70, 80], // Los demás se agregan al validar sus cálculos
+        ingenios: [15, 16, 17, 70, 80, 90], // Los demás se agregan al validar sus cálculos
         component: () => import('@/modules/analisis/views/CapturaAnalisisView.vue'),
       },
       {
