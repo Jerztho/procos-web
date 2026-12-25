@@ -1,7 +1,16 @@
 import type { RouteComponent } from 'vue-router'
 import type { AuthUser } from '@/stores/session'
 
-export interface OpcionMenu {
+/** Quién puede ver un menú y entrar a sus opciones. Lo que no se indica no restringe. */
+export interface ReglaAcceso {
+  /** `IdRol` permitidos. */
+  roles?: number[]
+  /** `IdIngenio` permitidos. */
+  ingenios?: number[]
+}
+
+/** La opción puede llevar su propia regla de acceso, además de la de su menú. */
+export interface OpcionMenu extends ReglaAcceso {
   /** Nombre de la ruta. */
   name: string
   titulo: string
@@ -10,14 +19,6 @@ export interface OpcionMenu {
   grupo?: string
   /** Vista de la opción. Sin ella se muestra la pantalla "en construcción". */
   component?: () => Promise<RouteComponent>
-}
-
-/** Quién puede ver un menú y entrar a sus opciones. Lo que no se indica no restringe. */
-export interface ReglaAcceso {
-  /** `IdRol` permitidos. */
-  roles?: number[]
-  /** `IdIngenio` permitidos. */
-  ingenios?: number[]
 }
 
 export interface Menu extends ReglaAcceso {
@@ -116,6 +117,7 @@ export const MENU: Menu[] = [
         titulo: 'Captura de Análisis',
         path: '/inicio/analisis/captura',
         grupo: 'Muestreos',
+        ingenios: [15, 16, 17, 70, 80], // Los demás se agregan al validar sus cálculos
         component: () => import('@/modules/analisis/views/CapturaAnalisisView.vue'),
       },
       {
@@ -183,4 +185,14 @@ function permite(permitidos: number[] | undefined, id: number | null | undefined
 
 export function tieneAcceso(regla: ReglaAcceso, user: AuthUser | null): boolean {
   return permite(regla.roles, user?.idRol) && permite(regla.ingenios, user?.idIngenio)
+}
+
+/** Menús con las opciones que puede usar el usuario; sin opciones, el menú no se muestra. */
+export function menusPermitidos(user: AuthUser | null): Menu[] {
+  return MENU.filter((menu) => tieneAcceso(menu, user))
+    .map((menu) => ({
+      ...menu,
+      opciones: menu.opciones.filter((opcion) => tieneAcceso(opcion, user)),
+    }))
+    .filter((menu) => menu.opciones.length > 0)
 }

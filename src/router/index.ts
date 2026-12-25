@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { setSessionExpiredHandler } from '@/api/http'
-import { MENU, tieneAcceso } from '@/config/menu'
+import { MENU, tieneAcceso, type ReglaAcceso } from '@/config/menu'
 import { useAuth } from '@/modules/login/composables/useAuth'
 import { showToast } from '@/utils/notify'
 
@@ -13,10 +13,8 @@ declare module 'vue-router' {
     title?: string
     /** Menú al que pertenece la opción. */
     menu?: string
-    /** `IdRol` que pueden entrar. */
-    roles?: number[]
-    /** `IdIngenio` que pueden entrar. */
-    ingenios?: number[]
+    /** Reglas de acceso del menú y de la opción; deben cumplirse todas. */
+    reglas?: ReglaAcceso[]
   }
 }
 
@@ -28,8 +26,7 @@ const menuRoutes: RouteRecordRaw[] = MENU.flatMap((menu) =>
     meta: {
       title: opcion.titulo,
       menu: menu.titulo,
-      roles: menu.roles,
-      ingenios: menu.ingenios,
+      reglas: [menu, opcion],
     },
   })),
 )
@@ -83,7 +80,7 @@ router.beforeEach(async (to) => {
   if (to.name === 'login' && auth.isAuthenticated.value) {
     return auth.consumeReturnTo() ?? { path: '/inicio' }
   }
-  if (!to.meta.public && !tieneAcceso(to.meta, auth.user.value)) {
+  if (to.meta.reglas?.some((regla) => !tieneAcceso(regla, auth.user.value))) {
     // En la primera carga, el toast falla si se muestra antes de montar la pantalla.
     void router
       .isReady()
