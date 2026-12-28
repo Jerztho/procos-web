@@ -125,6 +125,7 @@ export const MENU: Menu[] = [
         titulo: 'Detalle Análisis',
         path: '/inicio/analisis/detalle',
         grupo: 'Muestreos',
+        component: () => import('@/modules/analisis/views/DetalleAnalisisView.vue'),
       },
       {
         name: 'resultados-analiticos',

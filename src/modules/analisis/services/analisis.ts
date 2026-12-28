@@ -79,6 +79,9 @@ export interface Analisis extends AnalisisCaptura {
   composicion: number | null
 }
 
+/** La consulta del detalle no trae la composición. */
+export type AnalisisDetalle = Omit<Analisis, 'composicion' | 'sacarosaManual'>
+
 export async function getConfiguracion(): Promise<ConfiguracionAnalisis> {
   const { data } = await api.get<RespuestaAPI<ConfiguracionAnalisis>>('/analisis/configuracion')
   return data.result
@@ -122,4 +125,18 @@ export async function updateAnalisis(idMuestra: number, analisis: Analisis): Pro
 
 export async function deleteAnalisis(idMuestra: number): Promise<void> {
   await api.delete(`/analisis/${idMuestra}`)
+}
+
+/** Zafras que tienen análisis. */
+export async function getZafras(): Promise<number[]> {
+  const { data } = await api.get<RespuestaAPI<number[]>>('/analisis/zafras')
+  return data.result
+}
+
+/** Análisis de la zafra, o de todas si es `null`. */
+export async function getDetalleAnalisis(zafra: number | null): Promise<AnalisisDetalle[]> {
+  const { data } = await api.get<RespuestaAPI<AnalisisDetalle[]>>('/analisis/detalle', {
+    params: { zafra },
+  })
+  return data.result
 }
