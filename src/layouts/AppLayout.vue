@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import AppHeader from './components/AppHeader.vue'
 import AppSidebar from './components/AppSidebar.vue'
@@ -7,6 +8,7 @@ import { useAuth } from '@/modules/login/composables/useAuth'
 import { useLayoutStore } from '@/stores/layout'
 import { showToast } from '@/utils/notify'
 
+const router = useRouter()
 const { logout } = useAuth()
 const layout = useLayoutStore()
 const { mobileOpen } = storeToRefs(layout)
@@ -16,9 +18,10 @@ async function onLogout(): Promise<void> {
   loggingOut.value = true
   try {
     await logout()
+    await router.push({ name: 'login' })
   } catch (error) {
     console.error(error)
-    showToast('No se pudo cerrar la sesión de Microsoft. Intenta de nuevo.', 'error')
+    showToast('No se pudo cerrar la sesión. Intenta de nuevo.', 'error')
   } finally {
     loggingOut.value = false
   }

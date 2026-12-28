@@ -1,5 +1,10 @@
 import { ref } from 'vue'
-import { getAzureAccessToken, handleAzureRedirect, loginWithAzure, logoutAzure } from '@/auth/azure'
+import {
+  getAzureAccessToken,
+  handleAzureRedirect,
+  loginWithAzure,
+  forgetAzureAccount,
+} from '@/auth/azure'
 import { storeToRefs } from 'pinia'
 import { useSessionStore, type AuthUser } from '@/stores/session'
 import { api, refreshSession } from '@/api/http'
@@ -129,15 +134,14 @@ export function useAuth() {
     })
   }
 
-  /** Revoca el refresh en la API (borra la cookie) y luego cierra la sesión de Microsoft. */
+  /**
+   * Cierra la sesión de PROCOS. Si la API no la revoca, falla y la sesión sigue abierta: la cookie
+   * de refresh seguiría viva y al recargar se volvería a entrar.
+   */
   async function logout(): Promise<void> {
-    try {
-      await api.post('/usuarios/logout', null, { _retry: true })
-    } catch (err) {
-      console.warn('No se pudo revocar la sesión en la API:', err)
-    }
+    await api.post('/usuarios/logout', null, { _retry: true })
+    await forgetAzureAccount()
     session.clearSession()
-    await logoutAzure()
   }
 
   /** Devuelve (y olvida) la ruta guardada antes de ir a Azure. */
