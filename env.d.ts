@@ -8,7 +8,6 @@ interface ImportMetaEnv {
   /** Opcional. Por defecto `<origin>/procos/login`. */
   readonly VITE_AZURE_REDIRECT_URI?: string
   /** Opcional. Por defecto igual a la redirect URI. */
-  readonly VITE_AZURE_POST_LOGOUT_REDIRECT_URI?: string
 }
 
 interface ImportMeta {

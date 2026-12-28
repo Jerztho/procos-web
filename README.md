@@ -57,14 +57,14 @@ Flujo, portado del patrón de *portalbascula*:
    El refresh token llega en una **cookie httpOnly**.
 3. Se carga `GET /usuarios/me` y el guard manda a la ruta guardada o a `/inicio`.
 4. Si no venimos de Azure (recarga o pestaña nueva), `init()` intenta `POST /usuarios/refresh` con la cookie.
-5. `logout()` llama a `POST /usuarios/logout` (revoca el refresh y borra la cookie) y luego a `logoutRedirect` de Azure.
+5. `logout()` llama a `POST /usuarios/logout` (revoca el refresh y borra la cookie), olvida la cuenta de MSAL y vuelve al login. No cierra la sesión de Microsoft (el ADFS no regresa a la app); el siguiente login pide credenciales con `prompt=login`.
 
 ### Archivos
 
 ```
 src/
 ├── auth/authConfig.ts    Configuración MSAL (clientId, tenant, scope, redirectUri por env)
-├── auth/azure.ts         loginWithAzure, handleAzureRedirect, getAzureAccessToken, logoutAzure
+├── auth/azure.ts         loginWithAzure, handleAzureRedirect, getAzureAccessToken, forgetAzureAccount
 ├── stores/session.ts     Store de Pinia `useSessionStore` (accessToken, user, status) en memoria
 ├── api/http.ts           Instancia axios: Bearer automático, refresh deduplicado en 401, aviso en 403
 ├── modules/login/composables/useAuth.ts  API para vistas y router: init, login, logout, user, isAuthenticated...
@@ -83,7 +83,6 @@ VITE_AZURE_TENANT_ID=<tenant id>
 VITE_AZURE_API_SCOPE=api://<client id de la API>/access_as_user
 # Opcionales: por defecto <origin>/procos/login
 # VITE_AZURE_REDIRECT_URI=http://localhost:5173/procos/login
-# VITE_AZURE_POST_LOGOUT_REDIRECT_URI=http://localhost:5173/procos/login
 ```
 
 La redirect URI debe estar registrada en Entra ID como plataforma **SPA** (no "Web"), exactamente igual.
