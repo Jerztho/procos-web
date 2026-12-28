@@ -45,6 +45,20 @@ export function refreshSession(): Promise<string> {
   return refreshPromise
 }
 
+/** Token vigente para quien no usa axios (el visor de reportes); lo renueva si está por vencer. */
+export async function getAccessToken(): Promise<string> {
+  const { accessToken, expiresAt } = useSessionStore()
+  const vigente = expiresAt !== null && Date.parse(expiresAt) - Date.now() > 30_000
+  if (accessToken && vigente) return accessToken
+
+  try {
+    return await refreshSession()
+  } catch (error) {
+    expireSession()
+    throw error
+  }
+}
+
 // ---------- Interceptores ----------
 api.interceptors.request.use((config) => {
   const token = useSessionStore().accessToken
