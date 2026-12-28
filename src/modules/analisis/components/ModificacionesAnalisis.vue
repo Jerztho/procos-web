@@ -37,6 +37,8 @@ const DATE_FORMAT = 'dd/MM/yyyy'
 const dateEditorOptions = { type: 'date', displayFormat: DATE_FORMAT, useMaskBehavior: true }
 const numberEditorOptions = { step: 0 }
 const oculto = { visible: false }
+// Las lecturas pueden traer ruido de punto flotante (41.650000000000006).
+const FORMATO_LECTURA = '#0.####'
 
 const LECTURAS = [
   { field: 'brix', caption: 'Brix' },
@@ -201,6 +203,7 @@ function onRowRemoving(e: RowRemovingEvent<Analisis, number>): void {
       :key="lectura.field"
       :data-field="lectura.field"
       :caption="lectura.caption"
+      :format="FORMATO_LECTURA"
       data-type="number"
       :editor-options="numberEditorOptions"
     >
