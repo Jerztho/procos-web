@@ -19,6 +19,7 @@
     "@fontsource-variable/inter": "^5.3.1",
     "axios": "^1.22.0",
     "devextreme": "26.1.7",
+    "devextreme-exceljs-fork": "6.0.1",
     "devextreme-vue": "26.1.7",
     "pinia": "^4.0.3",
     "vue": "^3.5.42",
