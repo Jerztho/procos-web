@@ -314,6 +314,16 @@
     hashery "^1.5.1"
     keyv "^5.6.0"
 
+"@devexpress/analytics-core@26.1.7":
+  version "26.1.7"
+  resolved "https://registry.yarnpkg.com/@devexpress/analytics-core/-/analytics-core-26.1.7.tgz#ffa3d1d5cc50a13896d671635c5adf03c28b28b6"
+  integrity sha512-LKfPvCQGUX9FE1EpjW+j5WtlplwdXet0Hr27wCVhwREIahITlnoegSfFq1/UUDP/unR8YTyVYWGZAEGOG61xyg==
+  dependencies:
+    "@types/jquery" "^3.1.1"
+    ace-builds "^1.4.13"
+    jquery "^3.1.1"
+    knockout "~3.5.0"
+
 "@devexpress/utils@^2.1.1":
   version "2.1.5"
   resolved "https://registry.yarnpkg.com/@devexpress/utils/-/utils-2.1.5.tgz#962bcdd52d0cba2f8c24622415c050639b27a811"
@@ -705,6 +715,13 @@
   resolved "https://registry.yarnpkg.com/@types/estree/-/estree-1.0.11.tgz#34689679c1d4868100519b746d3f9d21d4a6954b"
   integrity sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==
 
+"@types/jquery@^3.1.1":
+  version "3.5.34"
+  resolved "https://registry.yarnpkg.com/@types/jquery/-/jquery-3.5.34.tgz#c1993eaac0db03cf9db974976dd8f07bbf7c5708"
+  integrity sha512-3m3939S3erqmTLJANS/uy0B6V7BorKx7RorcGZVjZ62dF5PAGbKEDZK1CuLtKombJkFA2T1jl8LAIIs7IV6gBQ==
+  dependencies:
+    "@types/sizzle" "*"
+
 "@types/json-schema@^7.0.15":
   version "7.0.15"
   resolved "https://registry.yarnpkg.com/@types/json-schema/-/json-schema-7.0.15.tgz#596a1747233694d50f6ad8a7869fcb6f56cf5841"
@@ -716,6 +733,11 @@
   integrity sha512-s04odlR3ksJrLu7QLi+pddkWLD0RmSbcP9KuWn2/ozQKAp/YgwBC/6x9kJj8yAzZnGPfxePm7zm7nysVPCRagw==
   dependencies:
     undici-types ">=7.24.0 <7.24.7"
+
+"@types/sizzle@*":
+  version "2.3.10"
+  resolved "https://registry.yarnpkg.com/@types/sizzle/-/sizzle-2.3.10.tgz#277a542aff6776d8a9b15f2ac682a663e3e94bbd"
+  integrity sha512-TC0dmN0K8YcWEAEfiPi5gJP14eJe30TTGjkvek3iM/1NdHHsdCA/Td6GvNndMOo/iSnIsZ4HuuhrYPDAmbxzww==
 
 "@typescript-eslint/eslint-plugin@8.75.0":
   version "8.75.0"
@@ -1033,6 +1055,11 @@
   resolved "https://registry.yarnpkg.com/@vue/tsconfig/-/tsconfig-0.9.1.tgz#6aa901e9f89242b26e1e564c98747278df6882e5"
   integrity sha512-buvjm+9NzLCJL29KY1j1991YYJ5e6275OiK+G4jtmfIb+z4POywbdm0wXusT9adVWqe0xqg70TbI7+mRx4uU9w==
 
+ace-builds@^1.4.13:
+  version "1.45.2"
+  resolved "https://registry.yarnpkg.com/ace-builds/-/ace-builds-1.45.2.tgz#3c1721d1b6a5e8253d91a0c12b682dd0db5fb015"
+  integrity sha512-a0IADaETGBnBW5CIkniUJn7F+NyTuHWKqlv1A8FXaMmFflJsMGnU3TzkiyslInqIZ3odfcVKOdXBGIKBefzFDA==
+
 acorn-jsx@^5.3.2:
   version "5.3.2"
   resolved "https://registry.yarnpkg.com/acorn-jsx/-/acorn-jsx-5.3.2.tgz#7ed5bb55908b3b2f1bc55c6af1653bada7f07937"
@@ -1309,6 +1336,15 @@ devexpress-gantt@4.1.71:
   dependencies:
     "@devexpress/utils" "^2.1.1"
     tslib "2.3.1"
+
+devexpress-reporting@26.1.7:
+  version "26.1.7"
+  resolved "https://registry.yarnpkg.com/devexpress-reporting/-/devexpress-reporting-26.1.7.tgz#57b77bb83fd22dbe36d876d72229433426c92472"
+  integrity sha512-mNjl39EYrxxss/tn4Kfklpu1eN+wOY1aBfoUiDde5ekll+FD0e1+8lXudu8VDzMFyVLGjhUVx8PrYqsxC1jLEA==
+  dependencies:
+    ace-builds "^1.4.13"
+    jquery "^3.1.1"
+    knockout "~3.5.0"
 
 devextreme-exceljs-fork@6.0.1:
   version "6.0.1"
@@ -1873,6 +1909,11 @@ jiti@^2.7.0:
   resolved "https://registry.yarnpkg.com/jiti/-/jiti-2.7.0.tgz#974228f2f4ca2bc21885a1797b45fea68e950c64"
   integrity sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==
 
+jquery@^3.1.1:
+  version "3.8.0"
+  resolved "https://registry.yarnpkg.com/jquery/-/jquery-3.8.0.tgz#3bf83324052cc9e7148718e9d6ea3cde1b2b9f5a"
+  integrity sha512-AOYt0viqPysMUTq45O8gF9DuOnBT3Il/8WtM/TT8z/2QeGsZ70ImwSJtNFxznn2R71v8yIgaEunOGo82OY/f0g==
+
 js-tokens@^4.0.0:
   version "4.0.0"
   resolved "https://registry.yarnpkg.com/js-tokens/-/js-tokens-4.0.0.tgz#19203fb59991df98e3a287050d4647cdeaf32499"
@@ -1924,6 +1965,11 @@ keyv@^5.6.0:
   integrity sha512-CYDD3SOtsHtyXeEORYRx2qBtpDJFjRTGXUtmNEMGyzYOKj1TE3tycdlho7kA1Ufx9OYWZzg52QFBGALTirzDSw==
   dependencies:
     "@keyv/serialize" "^1.1.1"
+
+knockout@~3.5.0:
+  version "3.5.3"
+  resolved "https://registry.yarnpkg.com/knockout/-/knockout-3.5.3.tgz#14148b43635dce712f7705822360e97c037b4138"
+  integrity sha512-6iPv8M/xDPYfsiKyEyIPcSYBt8L+FZoJS/frLT8Nq3n9kMvP+WZ6ZPehYZV5c22Qc64Ie7unmTqYqgSdCB1Taw==
 
 kolorist@^1.8.0:
   version "1.8.0"

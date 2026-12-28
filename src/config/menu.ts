@@ -132,6 +132,7 @@ export const MENU: Menu[] = [
         titulo: 'Resultados Analíticos',
         path: '/inicio/analisis/resultados-analiticos',
         grupo: 'Reportes',
+        component: () => import('@/modules/analisis/views/ResultadosAnaliticosView.vue'),
       },
     ],
   },

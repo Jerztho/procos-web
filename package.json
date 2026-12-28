@@ -16,8 +16,10 @@
   },
   "dependencies": {
     "@azure/msal-browser": "^5.31.1",
+    "@devexpress/analytics-core": "26.1.7",
     "@fontsource-variable/inter": "^5.3.1",
     "axios": "^1.22.0",
+    "devexpress-reporting": "26.1.7",
     "devextreme": "26.1.7",
     "devextreme-exceljs-fork": "6.0.1",
     "devextreme-vue": "26.1.7",
