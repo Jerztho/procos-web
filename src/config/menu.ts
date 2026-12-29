@@ -164,6 +164,8 @@ export const MENU: Menu[] = [
         titulo: 'Agregar Parcelas Nuevas',
         path: '/inicio/herramientas/agregar-parcelas',
         grupo: 'Opciones',
+        roles: [1, 2], // Administrador y Jefe de laboratorio; la API valida los mismos
+        component: () => import('@/modules/herramientas/views/AgregarParcelasView.vue'),
       },
       {
         name: 'publicacion-indicadores',
